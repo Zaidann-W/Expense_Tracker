@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="ExpenseFlow - Catat dan kelola pengeluaran harian Anda dengan mudah.">
+  <meta name="theme-color" content="#101014">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>ExpenseFlow — Expense Tracker</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='80'>$</text></svg>">
+</head>
+<body>
+
+  <!-- Toast -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="header__left">
+        <h1 class="header__title">ExpenseFlow</h1>
+        <p class="header__subtitle">Kelola pengeluaran harian</p>
+      </div>
+      <span class="header__date" id="headerDate"></span>
+    </header>
+
+    <!-- Summary -->
+    <section class="summary" id="summarySection">
+      <div class="summary-card summary-card--balance">
+        <div class="summary-card__label">Saldo</div>
+        <div class="summary-card__value" id="totalBalance">Rp 0</div>
+      </div>
+      <div class="summary-card summary-card--income">
+        <div class="summary-card__label">Pemasukan</div>
+        <div class="summary-card__value" id="totalIncome">Rp 0</div>
+      </div>
+      <div class="summary-card summary-card--expense">
+        <div class="summary-card__label">Pengeluaran</div>
+        <div class="summary-card__value" id="totalExpense">Rp 0</div>
+      </div>
+    </section>
+
+    <!-- Add -->
+    <section class="tab-section active" id="tabAdd">
+      <div class="section-title">Tambah Transaksi</div>
+      <div class="form-card">
+        <form class="form-grid" id="expenseForm">
+          <div class="form-group form-group--full">
+            <label class="form-label">Tipe</label>
+            <div class="type-toggle">
+              <button type="button" class="type-toggle__btn active--expense" data-type="expense" id="btnTypeExpense">Pengeluaran</button>
+              <button type="button" class="type-toggle__btn" data-type="income" id="btnTypeIncome">Pemasukan</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="inputName">Nama</label>
+            <input type="text" class="form-input" id="inputName" placeholder="Contoh: Makan Siang" required autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="inputAmount">Jumlah (Rp)</label>
+            <input type="number" class="form-input" id="inputAmount" placeholder="50000" min="1" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="inputCategory">Kategori</label>
+            <select class="form-select" id="inputCategory" required>
+              <option value="">Pilih Kategori</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="inputDate">Tanggal</label>
+            <input type="date" class="form-input" id="inputDate" required>
+          </div>
+          <div class="form-group form-group--full">
+            <label class="form-label" for="inputNote">Catatan (opsional)</label>
+            <input type="text" class="form-input" id="inputNote" placeholder="Tambah catatan..." autocomplete="off">
+          </div>
+          <button type="submit" class="btn-submit" id="btnSubmit">Tambah Transaksi</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Charts -->
+    <section class="tab-section" id="tabChart">
+      <div class="section-title">Statistik Mingguan</div>
+      <div class="chart-card">
+        <div class="chart-container">
+          <div class="chart-bar-container" id="weeklyChart"></div>
+        </div>
+      </div>
+
+      <div class="section-title">Per Kategori</div>
+      <div class="chart-card">
+        <div class="category-chart" id="categoryChart">
+          <div class="donut-container">
+            <svg viewBox="0 0 140 140" id="donutSvg"></svg>
+            <div class="donut-center">
+              <div class="donut-center__value" id="donutTotal">0</div>
+              <div class="donut-center__label">transaksi</div>
+            </div>
+          </div>
+          <div class="category-legend" id="categoryLegend"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- List -->
+    <section class="tab-section active" id="tabList">
+      <div class="section-title">Riwayat Transaksi</div>
+
+      <div class="month-filter">
+        <span class="month-filter__label">Bulan:</span>
+        <input type="month" class="month-filter__input" id="monthFilter">
+        <button class="month-filter__clear" id="btnClearMonth">Reset</button>
+      </div>
+
+      <div class="filter-bar">
+        <input type="text" class="filter-bar__search" id="searchInput" placeholder="Cari transaksi...">
+        <div class="filter-bar__chips">
+          <button class="filter-chip active" data-filter="all" id="filterAll">Semua</button>
+          <button class="filter-chip" data-filter="expense" id="filterExpense">Pengeluaran</button>
+          <button class="filter-chip" data-filter="income" id="filterIncome">Pemasukan</button>
+        </div>
+      </div>
+
+      <div class="expense-list" id="expenseList"></div>
+    </section>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="bottom-nav__item active" data-tab="tabAdd" id="navAdd">
+      <span class="bottom-nav__icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </span>
+      <span class="bottom-nav__label">Tambah</span>
+    </button>
+    <button class="bottom-nav__item" data-tab="tabChart" id="navChart">
+      <span class="bottom-nav__icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="7" width="4" height="14" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg>
+      </span>
+      <span class="bottom-nav__label">Statistik</span>
+    </button>
+    <button class="bottom-nav__item active" data-tab="tabList" id="navList">
+      <span class="bottom-nav__icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg>
+      </span>
+      <span class="bottom-nav__label">Riwayat</span>
+    </button>
+  </nav>
+
+  <!-- Edit Modal -->
+  <div class="modal-overlay" id="editModal">
+    <div class="modal">
+      <div class="modal__header">
+        <h3 class="modal__title">Edit Transaksi</h3>
+        <button class="modal__close" id="btnCloseEdit">&times;</button>
+      </div>
+      <form class="form-grid" id="editForm">
+        <div class="form-group form-group--full">
+          <label class="form-label">Tipe</label>
+          <div class="type-toggle">
+            <button type="button" class="type-toggle__btn active--expense" data-type="expense" id="editBtnTypeExpense">Pengeluaran</button>
+            <button type="button" class="type-toggle__btn" data-type="income" id="editBtnTypeIncome">Pemasukan</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editName">Nama</label>
+          <input type="text" class="form-input" id="editName" required autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editAmount">Jumlah (Rp)</label>
+          <input type="number" class="form-input" id="editAmount" min="1" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editCategory">Kategori</label>
+          <select class="form-select" id="editCategory" required></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editDate">Tanggal</label>
+          <input type="date" class="form-input" id="editDate" required>
+        </div>
+        <div class="form-group form-group--full">
+          <label class="form-label" for="editNote">Catatan</label>
+          <input type="text" class="form-input" id="editNote" autocomplete="off">
+        </div>
+      </form>
+      <div class="modal__actions">
+        <button class="btn-modal btn-modal--cancel" id="btnCancelEdit">Batal</button>
+        <button class="btn-modal btn-modal--confirm" id="btnSaveEdit">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Modal -->
+  <div class="modal-overlay" id="deleteModal">
+    <div class="modal">
+      <div class="modal__header">
+        <h3 class="modal__title">Hapus Transaksi</h3>
+        <button class="modal__close" id="btnCloseDelete">&times;</button>
+      </div>
+      <p class="delete-confirm-text">
+        Yakin ingin menghapus <strong id="deleteName"></strong>?
+      </p>
+      <div class="modal__actions">
+        <button class="btn-modal btn-modal--cancel" id="btnCancelDelete">Batal</button>
+        <button class="btn-modal btn-modal--danger" id="btnConfirmDelete">Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

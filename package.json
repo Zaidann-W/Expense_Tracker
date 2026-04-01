@@ -1,0 +1,13 @@
+{
+  "name": "expense-tracker",
+  "version": "1.0.0",
+  "description": "Modern Dark Expense Tracker - Track your daily expenses",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve .",
+    "dev": "npx serve . -l 3000"
+  },
+  "keywords": ["expense", "tracker", "finance"],
+  "author": "",
+  "license": "MIT"
+}
